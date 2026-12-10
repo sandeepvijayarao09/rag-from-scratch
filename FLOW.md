@@ -58,7 +58,7 @@ If you land near the published number, your embedding call, normalisation,
 top-k and metrics are all correct. If you land far off, you have a bug, and
 every technique you evaluate from here inherits it.
 
-I got 0.745 against a published 0.741. That check is worth an afternoon.
+I got 0.745 against a published 0.740. That check is worth an afternoon.
 
 While you are here, **ablate the conventions** rather than inheriting them. The
 BGE query-instruction prefix is treated as mandatory and cost me 0.014 nDCG on

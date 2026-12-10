@@ -235,8 +235,8 @@ no title, prefix                     0.7346   0.8752   0.6961
 ```
 
 **Result 1, the pipeline is validated.** The BEIR-convention config scored
-nDCG@10 = 0.745 against a published bge-base-en-v1.5 SciFact figure of roughly
-0.741. Close enough to conclude the embedding call, normalization, top-k, and
+nDCG@10 = 0.745 against a published bge-base-en-v1.5 SciFact figure of 0.740
+(MTEB result in the model card). Close enough to conclude the embedding call, normalization, top-k, and
 nDCG implementation are all sound. Everything built on top of this inherits that
 confidence.
 

@@ -29,7 +29,8 @@ design notes, clearly marked, and none of the findings depend on them.
 
 Corpus is BEIR SciFact: 5,183 scientific abstracts, 300 labelled test queries.
 Metric is nDCG@10. Baseline is dense retrieval with `bge-base-en-v1.5` at
-0.759, which I validated against a published figure of roughly 0.741 before
+0.759, which I validated against the published figure (0.740, the MTEB SciFact
+result in the model card) before
 building anything on top of it.
 
 Every row below is a paired comparison on the same 300 queries: a bootstrap

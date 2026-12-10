@@ -196,7 +196,7 @@ pipeline is probably correct.
 
 ```
 this repo:  nDCG@10 = 0.745
-published:  nDCG@10 ≈ 0.741
+published:  nDCG@10 = 0.740   (MTEB, bge-base-en-v1.5 model card: 74.04)
 ```
 
 That check is worth an afternoon and I would not build on an unvalidated
