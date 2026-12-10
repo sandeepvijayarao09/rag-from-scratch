@@ -22,12 +22,13 @@ correct?"* Very few learning setups give you an external check on your own code.
 ```
 config                              nDCG@10     R@10      MRR
 title, no prefix                     0.7588   0.8802   0.7246
-title + prefix  (BEIR convention)    0.7449   0.8709   0.7105   <- published ~0.741
+title + prefix  (BEIR convention)    0.7449   0.8709   0.7105   <- published 0.740
 no title, no prefix                  0.7416   0.8697   0.7042
 no title, prefix                     0.7346   0.8752   0.6961
 ```
 
-The convention config scored **0.745** against a published **~0.741**. The
+The convention config scored **0.745** against a published **0.740** (MTEB SciFact
+nDCG@10 74.04 in the bge-base-en-v1.5 model card). The
 embedding call, normalisation, top-k, and nDCG implementation all check out.
 Everything built on top inherits that confidence.
 

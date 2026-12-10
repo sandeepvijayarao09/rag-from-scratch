@@ -29,7 +29,8 @@ design notes, clearly marked, and none of the findings depend on them.
 
 Corpus is BEIR SciFact: 5,183 scientific abstracts, 300 labelled test queries.
 Metric is nDCG@10. Baseline is dense retrieval with `bge-base-en-v1.5` at
-0.759, which I validated against a published figure of roughly 0.741 before
+0.759, which I validated against the published figure (0.740, the MTEB SciFact
+result in the model card) before
 building anything on top of it.
 
 Every row below is a paired comparison on the same 300 queries: a bootstrap
@@ -42,7 +43,7 @@ SciFact train queries and scored once on test.
 | Query decomposition | −0.087 | [−0.120, −0.055] | **worse** |
 | HyDE | −0.040 | [−0.069, −0.012] | **worse** |
 | Step-back prompting | −0.039 | [−0.064, −0.015] | **worse** |
-| Reranking on dense, bge-reranker-base | −0.033 | [−0.062, −0.004] | no detectable difference after Holm |
+| Reranking on dense, bge-reranker-base | −0.033 | [−0.062, −0.003] | no detectable difference after Holm |
 | RRF fusion (3 variants) | −0.024 to −0.009 | | no detectable difference |
 | Chunking (6 configs) | −0.017 to −0.003 | | no detectable difference |
 | BGE query instruction prefix | −0.014 | [−0.031, +0.003] | no detectable difference |
@@ -51,7 +52,7 @@ SciFact train queries and scored once on test.
 | Multi-query (3 paraphrases + RRF) | +0.009 | [−0.010, +0.028] | no detectable difference |
 | Weighted hybrid 0.7/0.3 | +0.010 | [−0.006, +0.027] | no detectable difference |
 | **Reranking on dense, Qwen3-Reranker-4B** | **+0.044** | [+0.019, +0.070] | **better** |
-| Reranking on BM25, bge-reranker-base (vs BM25 alone) | +0.041 | [+0.016, +0.067] | **better** |
+| Reranking on BM25, bge-reranker-base (vs BM25 alone) | +0.041 | [+0.016, +0.066] | **better** |
 | **Reranking on BM25, Qwen3-Reranker-4B (vs BM25 alone)** | **+0.110** | [+0.082, +0.140] | **better** |
 
 Query rewriting used `gemma4:12b` at temperature 0. Full per-model tables,
@@ -85,7 +86,8 @@ laptop (Apple Silicon, MPS), reranking 50 dense candidates per query:
 | + bge-reranker-v2-m3 | 3.2 s | −0.007 (n.s.) |
 | + Qwen3-Reranker-4B | 14.6 s (p90 20.4 s) | **+0.044** |
 
-The only reranker that helps costs about 850x the first stage on a laptop. On
+The only reranker that helps costs about 880x the first stage on a laptop
+(14,617 ms against 16.4 + 0.16 ms, `results/v2/latency.json`). On
 a server GPU with batching it is far cheaper, but the trade is real: it fits
 offline or high-value queries, not an interactive search box on-device.
 

@@ -62,7 +62,7 @@ Two things worth noticing beyond the headline:
   usually still *retrieved*, just not ranked first. That's a ranking problem,
   not a recall problem — which is precisely the failure a reranker fixes, and
   why Stage 7 will watch MRR rather than recall@5.
-- **MRR fell 0.983 → 0.798**, tracking that reordering. Recall@5 alone would
+- **MRR@10 fell 0.955 → 0.809**, tracking that reordering. Recall@5 alone would
   have told you nothing was wrong.
 
 `paraphrased` is the honest baseline. Every later stage optimizes against
