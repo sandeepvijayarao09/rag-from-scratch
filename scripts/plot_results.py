@@ -14,30 +14,33 @@ from pathlib import Path
 REPO = Path(__file__).resolve().parents[1]
 EMB = "bge-base"
 
-# (label, stage key in summary.json, config). Each delta is against dense
+# (label, stage key in summary.json, config), ordered from the largest gain down.
+# Each delta is against dense
 # bge-base (0.759), except the BM25 rows, which are against BM25 alone (0.665).
 # For chunking and RRF the worst of the v1 variants is shown.
 ROWS = [
+    ("Rerank on BM25, Qwen3-Reranker-4B", "s07_reranking_vs_bm25", "bm25 -> qwen3-reranker-4b (replace)"),
+    ("Rerank on dense, Qwen3-Reranker-4B", "s07_reranking", "dense -> qwen3-reranker-4b (replace)"),
+    ("Rerank on BM25, bge-reranker-base", "s07_reranking_vs_bm25", "bm25 -> bge-reranker-base (replace)"),
+    ("Weighted hybrid 0.7/0.3", "s06_hybrid", "weighted 0.7/0.3"),
+    ("Multi-query + RRF", "s08_query_rewriting", "multi_query (v1 form)"),
+    ("Contextual retrieval (600 docs)", "s09_contextual", "contextualised (gemma4:12b blurbs)"),
+    ("Late interaction, ColBERT", "s10_late_interaction", "colbert (full corpus)"),
+    ("BGE query prefix", "s03_benchmark", "query format: alt"),
+    ("Chunking, sentence 200 (worst of 6)", "s04_chunking", "sentence 200/1"),
+    ("RRF fusion, k=60 (worst of 3)", "s06_hybrid", "RRF k=60"),
+    ("Rerank on dense, bge-reranker-base", "s07_reranking", "dense -> bge-reranker-base (replace)"),
     ("Query decomposition", "s08_query_rewriting", "decompose (v1 form)"),
     ("HyDE", "s08_query_rewriting", "hyde (v1 form)"),
     ("Step-back prompting", "s08_query_rewriting", "step_back (v1 form)"),
-    ("Rerank on dense, bge-reranker-base", "s07_reranking", "dense -> bge-reranker-base (replace)"),
-    ("RRF fusion, k=60 (worst of 3)", "s06_hybrid", "RRF k=60"),
-    ("Chunking, sentence 200 (worst of 6)", "s04_chunking", "sentence 200/1"),
-    ("BGE query prefix", "s03_benchmark", "query format: alt"),
-    ("Late interaction, ColBERT", "s10_late_interaction", "colbert (full corpus)"),
-    ("Contextual retrieval (600 docs)", "s09_contextual", "contextualised (gemma4:12b blurbs)"),
-    ("Multi-query + RRF", "s08_query_rewriting", "multi_query (v1 form)"),
-    ("Weighted hybrid 0.7/0.3", "s06_hybrid", "weighted 0.7/0.3"),
-    ("Rerank on dense, Qwen3-Reranker-4B", "s07_reranking", "dense -> qwen3-reranker-4b (replace)"),
-    ("Rerank on BM25, bge-reranker-base", "s07_reranking_vs_bm25", "bm25 -> bge-reranker-base (replace)"),
-    ("Rerank on BM25, Qwen3-Reranker-4B", "s07_reranking_vs_bm25", "bm25 -> qwen3-reranker-4b (replace)"),
 ]
 
 W, ROW_H, TOP, LEFT, RIGHT = 800, 32, 104, 290, 40
 LO, HI = -0.13, 0.15
-NEG, POS, INK, MUTED, GRID = "#c2410c", "#15803d", "#1f2937", "#6b7280", "#e5e7eb"
-COLOR = {"worse": NEG, "better": POS, "no detectable difference": MUTED}
+# Gains in green; null and lower results in neutral greys, not alarm colours.
+NEG, POS, NULL = "#475569", "#15803d", "#9ca3af"
+INK, MUTED, GRID = "#1f2937", "#6b7280", "#e5e7eb"
+COLOR = {"worse": NEG, "better": POS, "no detectable difference": NULL}
 
 
 def x(v: float) -> float:
@@ -59,9 +62,9 @@ def main() -> None:
         "Holm-corrected verdict within each stage.</text>",
         f'<text x="24" y="68" font-size="12.5" fill="{MUTED}">'
         "Against dense bge-base (0.759), except the BM25 rows (against BM25 alone, 0.665).</text>",
-        f'<text x="24" y="86" font-size="12.5"><tspan fill="{NEG}">&#9679; significantly worse</tspan>'
-        f'<tspan dx="14" fill="{MUTED}">&#9679; no detectable difference</tspan>'
-        f'<tspan dx="14" fill="{POS}">&#9679; significantly better</tspan></text>',
+        f'<text x="24" y="86" font-size="12.5"><tspan fill="{POS}">&#9679; significantly higher</tspan>'
+        f'<tspan dx="14" fill="{NULL}">&#9679; no detectable difference</tspan>'
+        f'<tspan dx="14" fill="{NEG}">&#9679; significantly lower on SciFact</tspan></text>',
     ]
     for t in (-0.10, -0.05, 0.0, 0.05, 0.10, 0.15):
         stroke = MUTED if t == 0 else GRID

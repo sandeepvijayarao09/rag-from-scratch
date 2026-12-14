@@ -1,18 +1,20 @@
 # RAG From Scratch
 
 ## In 30 seconds
-- **What it is:** A study of RAG (an AI looking up documents before it answers): I built ten commonly recommended techniques and measured each on one benchmark.
+- **What it is:** A study of RAG (an AI looking up documents before it answers): I built ten commonly recommended techniques from scratch, with no frameworks, and measured each on one benchmark.
 - **Why it matters:** Teams often add these techniques by default; this shows which ones help, which hurt, and which make no measurable difference.
-- **Key result:** Tested with paired significance tests on 300 queries: LLM query rewriting (HyDE, step-back, decomposition) reliably made search worse; a strong reranker reliably made it better (+0.044 on top of dense search, +0.110 on top of keyword search); the other techniques made no detectable difference. My first version claimed "seven of ten made it worse" from raw means; the tests showed that was overstated, and this README is the corrected version. One corpus only (BEIR SciFact).
+- **Key result:** A strong reranker reliably improves search: +0.110 nDCG@10 on top of keyword search (BM25) and +0.044 on top of dense search, both significant in paired tests on 300 queries. On this benchmark, LLM query rewriting (HyDE, step-back, decomposition) did not help and lowered nDCG@10, and the other techniques made no detectable difference. One corpus only (BEIR SciFact).
+- **Method:** Paired bootstrap 95% CIs with Holm correction, three embedding models and three rerankers, baseline checked against the published figure, tuning on the train split only.
 - **What I did:** Solo. Stage 1 adapts a public tutorial; everything after is mine.
 - **Built with:** Python, NumPy, Ollama, bge-base / embeddinggemma / Qwen3 embeddings, Qwen3 and BGE rerankers, Gemma, PyTorch, pytest (no LangChain, no vector database).
-- **Try it:** [sandeepvijayarao09.github.io/RAG](https://sandeepvijayarao09.github.io/RAG/)
+- **Try it:** [sandeepvijayarao.com/RAG](https://sandeepvijayarao.com/RAG/)
+- **Methodology note:** v1 reported raw mean differences; v2 re-tested every result with paired statistics and corrected the conclusions that had been overstated ([details below](#methodology-note-what-the-v2-re-test-changed)).
 
 I implemented ten recommended RAG techniques and measured each one against the
 same benchmark, then re-tested every result with paired significance tests,
-three embedding models and three rerankers. Three techniques reliably made
-retrieval worse, reranking reliably helped once the reranker was strong enough,
-and the rest made no difference I could detect.
+three embedding models and three rerankers. Reranking reliably helped once the
+reranker was strong enough; LLM query rewriting lowered retrieval quality on
+this corpus; the rest made no difference I could detect.
 
 This repo is the code, the numbers, and the reasoning for why: a twelve-stage
 ladder from naive RAG to self-correction, every stage built and measured.
@@ -23,7 +25,7 @@ design notes, clearly marked, and none of the findings depend on them.
 [![License: MIT](https://img.shields.io/badge/code-MIT-yellow.svg)](LICENSE)
 [![Docs: CC BY 4.0](https://img.shields.io/badge/docs-CC%20BY%204.0-lightgrey.svg)](LICENSE-docs)
 
-![Change in nDCG@10 from each technique on BEIR SciFact with bge-base, with 95% confidence intervals: query decomposition, HyDE and step-back are significantly worse; reranking with Qwen3-Reranker-4B, and reranking BM25, are significantly better; the rest are not distinguishable from zero](docs/results.svg)
+![Change in nDCG@10 from each technique on BEIR SciFact with bge-base, with 95% confidence intervals: reranking with Qwen3-Reranker-4B, and reranking BM25, are significantly higher; most techniques are not distinguishable from zero; query decomposition, HyDE and step-back are significantly lower on SciFact](docs/results.svg)
 
 ## The results
 
@@ -40,41 +42,41 @@ SciFact train queries and scored once on test.
 
 | Technique | Δ nDCG@10 (bge-base) | 95% CI | Verdict |
 |---|---|---|---|
-| Query decomposition | −0.087 | [−0.120, −0.055] | **worse** |
-| HyDE | −0.040 | [−0.069, −0.012] | **worse** |
-| Step-back prompting | −0.039 | [−0.064, −0.015] | **worse** |
-| Reranking on dense, bge-reranker-base | −0.033 | [−0.062, −0.003] | no detectable difference after Holm |
-| RRF fusion (3 variants) | −0.024 to −0.009 | | no detectable difference |
-| Chunking (6 configs) | −0.017 to −0.003 | | no detectable difference |
-| BGE query instruction prefix | −0.014 | [−0.031, +0.003] | no detectable difference |
-| Late interaction (ColBERT, full corpus) | +0.002 | [−0.027, +0.031] | no detectable difference |
-| Contextual retrieval (600-doc subset) | +0.001 | [−0.009, +0.011] | no detectable difference |
-| Multi-query (3 paraphrases + RRF) | +0.009 | [−0.010, +0.028] | no detectable difference |
-| Weighted hybrid 0.7/0.3 | +0.010 | [−0.006, +0.027] | no detectable difference |
+| **Reranking on BM25, Qwen3-Reranker-4B (vs BM25 alone)** | **+0.110** | [+0.082, +0.140] | **better** |
 | **Reranking on dense, Qwen3-Reranker-4B** | **+0.044** | [+0.019, +0.070] | **better** |
 | Reranking on BM25, bge-reranker-base (vs BM25 alone) | +0.041 | [+0.016, +0.066] | **better** |
-| **Reranking on BM25, Qwen3-Reranker-4B (vs BM25 alone)** | **+0.110** | [+0.082, +0.140] | **better** |
+| Weighted hybrid 0.7/0.3 | +0.010 | [−0.006, +0.027] | no detectable difference |
+| Multi-query (3 paraphrases + RRF) | +0.009 | [−0.010, +0.028] | no detectable difference |
+| Contextual retrieval (600-doc subset) | +0.001 | [−0.009, +0.011] | no detectable difference |
+| Late interaction (ColBERT, full corpus) | +0.002 | [−0.027, +0.031] | no detectable difference |
+| BGE query instruction prefix | −0.014 | [−0.031, +0.003] | no detectable difference |
+| Chunking (6 configs) | −0.017 to −0.003 | | no detectable difference |
+| RRF fusion (3 variants) | −0.024 to −0.009 | | no detectable difference |
+| Reranking on dense, bge-reranker-base | −0.033 | [−0.062, −0.003] | no detectable difference after Holm |
+| Query decomposition | −0.087 | [−0.120, −0.055] | lower on SciFact |
+| HyDE | −0.040 | [−0.069, −0.012] | lower on SciFact |
+| Step-back prompting | −0.039 | [−0.064, −0.015] | lower on SciFact |
 
 Query rewriting used `gemma4:12b` at temperature 0. Full per-model tables,
 including the repaired variants: [`results/v2/RESULTS.md`](results/v2/RESULTS.md).
 
 What holds up:
 
-- **Rewriting the query with an LLM hurts on this corpus.** With a 12B
-  rewriter, the three rewrites are significantly worse in 8 of 9
+- **Reranking is about the reranker.** The small `bge-reranker-base` cannot
+  improve a strong dense ranking, which is what v1 measured; on the two
+  stronger embedders it is significantly lower (−0.062 and −0.044). `Qwen3-Reranker-4B`
+  improves it on 54 queries and worsens it on 12 (with a tuned blend), and
+  lifts BM25 from 0.665 to 0.776.
+- **The embedding model matters more than any technique.** `embeddinggemma-300m`
+  alone scores 0.799, more than any technique adds on top of bge-base.
+- **Rewriting the query with an LLM lowers retrieval quality on this corpus.** With a 12B
+  rewriter, the three rewrites are significantly lower in 8 of 9
   technique-by-embedder cases (HyDE on qwen3-embedding-4b, −0.019, is the
   exception). SciFact claims are already the
   best query for their own evidence: a hypothetical answer invents details, a
   broader question retrieves background, and splitting an atomic claim loses
   it. Blending the rewrite back in with the original claim, tuned on train,
   only recovers a tie (+0.002 to +0.014, none significant).
-- **Reranking is about the reranker.** The small `bge-reranker-base` cannot
-  improve a strong dense ranking, which is what v1 measured; on the two
-  stronger embedders it is significantly worse (−0.062 and −0.044). `Qwen3-Reranker-4B`
-  improves it on 54 queries and worsens it on 12 (with a tuned blend), and
-  lifts BM25 from 0.665 to 0.776.
-- **The embedding model matters more than any technique.** `embeddinggemma-300m`
-  alone scores 0.799, more than any technique adds on top of bge-base.
 
 What the reranker costs, measured with [`v2/latency.py`](v2/latency.py) on one
 laptop (Apple Silicon, MPS), reranking 50 dense candidates per query:
@@ -96,10 +98,10 @@ hybrid, contextual retrieval and late interaction all sit inside their
 confidence intervals on every embedding model, with one exception: on
 `embeddinggemma-300m`, the strongest embedder, unweighted RRF (−0.057, and
 −0.038 with 2:1 weights) and ColBERT (−0.035 to −0.038) are significantly
-worse, because they pull a 0.799 ranking toward weaker ones. They are not shown to hurt; they are shown to do nothing measurable
+lower, because they pull a 0.799 ranking toward weaker ones. They are not shown to hurt; they are shown to do nothing measurable
 on a corpus of short, single-topic abstracts.
 
-### What v1 claimed, and what changed
+### Methodology note: what the v2 re-test changed
 
 The first version of this repo reported raw mean differences with no
 significance tests and said "seven of ten techniques made retrieval worse."
